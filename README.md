@@ -1,6 +1,6 @@
-# hooklibs
+# hooklibs project
 
-
+Hooking libraries to reverse binaries !
 
 ## UNIX
 
