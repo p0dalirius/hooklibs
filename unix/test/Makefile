@@ -20,4 +20,3 @@ test :
 clean :
 	@if [ -f "bin/hooklibc.x64.so" ]; then rm "bin/hooklibc.x64.so"; fi
 	@if [ -f "bin/hooklibc.x86.so" ]; then rm "bin/hooklibc.x86.so"; fi
-	@if [ -f $(TESTPROG) ]; then rm $(TESTPROG); fi

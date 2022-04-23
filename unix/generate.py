@@ -12,53 +12,58 @@ import re
 import json
 import argparse
 
+
 def writefile(file, data):
     f = open(file, "w")
     f.write(data)
     f.close()
     return data
 
+
 fmts_types = {
-    "x86" : {
-        "FILE *"        : "%p",
-        "long int"      : "%d",
-        "long"          : "%ld",
-        "int"           : "%d",
-        "char *"        : "\\\"%s\\\"",
-        "void *"        : "%p",
-        "fpos_t *"      : "%p",
-        "off_t"         : "%ld",
-        "size_t"        : "%zu",
-        "wchar_t"       : "%ld",
-        "wint_t"        : "%d",
-        "unsigned int"  : "%d",
-        "double"        : "%f",
-        "long double"   : "%Lf",
-        "long long int" : "%lld",
-        "long unsigned int" : "%ld",
-        "unsigned long" : "%ld"
+    "x86": {
+        "FILE *": "%p",
+        "long int": "%d",
+        "long": "%ld",
+        "int": "%d",
+        "char *": "\\\"%s\\\"",
+        "void *": "%p",
+        "fpos_t *": "%p",
+        "off_t": "%ld",
+        "size_t": "%zu",
+        "wchar_t": "%ld",
+        "wint_t": "%d",
+        "unsigned int": "%d",
+        "double": "%f",
+        "long double": "%Lf",
+        "long long int": "%lld",
+        "long unsigned int": "%ld",
+        "unsigned long": "%ld",
+        "pid_t": "%d"
     },
-    "x64" : {
-        "FILE *"        : "%p",
-        "long int"      : "%ld",
-        "long"          : "%ld",
-        "int"           : "%d",
-        "char *"        : "\\\"%s\\\"",
-        "size_t"        : "%ld",
-        "void *"        : "%p",
-        "fpos_t *"      : "%p",
-        "off_t"         : "%td",
-        "size_t"        : "%zu",
-        "wchar_t"       : "%d",
-        "wint_t"        : "%d",
-        "unsigned int"  : "%d",
-        "double"        : "%f",
-        "long double"   : "%Lf",
-        "long long int" : "%lld",
-        "long unsigned int" : "%ld",
-        "unsigned long" : "%ld"
+    "x64": {
+        "FILE *": "%p",
+        "long int": "%ld",
+        "long": "%ld",
+        "int": "%d",
+        "char *": "\\\"%s\\\"",
+        "size_t": "%ld",
+        "void *": "%p",
+        "fpos_t *": "%p",
+        "off_t": "%td",
+        "size_t": "%zu",
+        "wchar_t": "%d",
+        "wint_t": "%d",
+        "unsigned int": "%d",
+        "double": "%f",
+        "long double": "%Lf",
+        "long long int": "%lld",
+        "long unsigned int": "%ld",
+        "unsigned long": "%ld",
+        "pid_t": "%d"
     }
 }
+
 
 class HookSourceGenerator(object):
     """docstring for HookSourceGenerator."""
@@ -84,11 +89,11 @@ class HookSourceGenerator(object):
         data['args'] = []
         if args != "void":
             args = [re.sub("  +", " ", re.sub("\*", " * ", arg)).strip() for arg in args.split(',')]
-            for arg in args :
+            for arg in args:
                 # arg = arg.replace('const ',"")
                 arg_name = arg.split(' ')[-1]
                 arg_type = ' '.join(arg.split(' ')[:-1])
-                data['args'].append({"type":arg_type, "name":arg_name})
+                data['args'].append({"type": arg_type, "name": arg_name})
 
         data['return_type'] = re.findall('(.*) %s\(.*\)' % data['name'], data['prototype'])[0]
         # print(json.dumps(data,indent=4))
@@ -102,15 +107,15 @@ class HookSourceGenerator(object):
             return None
 
         data = ""
-        data += "\n".join(self.includes+includes)+"\n\n"
+        data += "\n".join(self.includes + includes) + "\n\n"
         data += "extern const char * log_message;\n"
-        data += "char * filter_bad_chars(char * s);\n\n"
+        # data += "char * filter_bad_chars(char * s);\n\n"
         data += """%s {\n""" % f['prototype']
         data += """    // function prototype\n"""
         data += """    %s (*libc_%s)(%s);\n""" % (
             f['return_type'],
             f['name'],
-            ", ".join([a["type"]+" "+a["name"] for a in f['args']]),
+            ", ".join([a["type"] + " " + a["name"] for a in f['args']]),
         )
         data += """    // function return value\n"""
 
@@ -136,22 +141,22 @@ class HookSourceGenerator(object):
         #
         # If function type is not void :
         if f['return_type'] != "void":
-            debug_string  = "%s(%s)" % (
+            debug_string = "%s(%s)" % (
                 f["name"],
                 ", ".join([
-                        (
-                            fmts_types[arch][a["type"].replace('const ',"")]
-                            if a["type"].replace('const ',"") in fmts_types[arch].keys()
-                            else "%p"
-                        )
-                        for a in f['args']
-                    ]
+                    (
+                        fmts_types[arch][a["type"].replace('const ', "")]
+                        if a["type"].replace('const ', "") in fmts_types[arch].keys()
+                        else "%p"
+                    )
+                    for a in f['args']
+                ]
                 )
             )
 
             debug_string += (
-                " = " + fmts_types[arch][f["return_type"].replace('const ',"")]
-                if f["return_type"].replace('const ',"") in fmts_types[arch].keys()
+                " = " + fmts_types[arch][f["return_type"].replace('const ', "")]
+                if f["return_type"].replace('const ', "") in fmts_types[arch].keys()
                 else "%p"
             )
 
@@ -163,21 +168,21 @@ class HookSourceGenerator(object):
                         "%s" % a["name"]
                         if a["type"] == "char *" else a["name"]
                         for a in f['args']
-                    ])+","
+                    ]) + ","
                     if len(f['args']) != 0 else ""
                 )
             )
         else:
-            debug_string  = "%s(%s)" % (
+            debug_string = "%s(%s)" % (
                 f["name"],
                 ", ".join([
-                        (
-                            fmts_types[arch][a["type"].replace('const ',"")]
-                            if a["type"].replace('const ',"") in fmts_types[arch].keys()
-                            else "%p"
-                        )
-                        for a in f['args']
-                    ]
+                    (
+                        fmts_types[arch][a["type"].replace('const ', "")]
+                        if a["type"].replace('const ', "") in fmts_types[arch].keys()
+                        else "%p"
+                    )
+                    for a in f['args']
+                ]
                 )
             )
 
@@ -193,10 +198,11 @@ class HookSourceGenerator(object):
         data += """}\n"""
 
         # print(data)
-        return (f,data)
+        return (f, data)
+
 
 def gen_makefile(lib_infos):
-    content  = ".PHONY: all compile test clean\n\n"
+    content = ".PHONY: all compile test clean\n\n"
     #
     content += "CC := gcc\nCCFLAGS := -Wall -fPIC -shared %s\n" % lib_infos["compilation"]["flags"]
     content += "SRC_MAINFILE := src/hook_%s.c\nSRC_x86_FUNCTIONS := src/x86/*/*.c\nSRC_x64_FUNCTIONS := src/x64/*/*.c\n\n" % lib_infos['name']
@@ -215,8 +221,9 @@ def gen_makefile(lib_infos):
 
     return content
 
+
 def gen_source_main(lib_infos):
-    content  = "#define _GNU_SOURCE\n\n"
+    content = "#define _GNU_SOURCE\n\n"
     content += "#include <stdio.h>\n"
     content += "#include <dlfcn.h>\n"
     content += "#include <sys/types.h>\n"
@@ -252,13 +259,14 @@ def gen_source_main(lib_infos):
     content += "}\n\n"
     return content
 
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument("-t","--template", required=True, help="Template json file")
-    parser.add_argument("-v","--verbose", required=False, action="store_true", help="Template json file")
+    parser.add_argument("-t", "--template", required=True, help="Template json file")
+    parser.add_argument("-v", "--verbose", required=False, action="store_true", help="Template json file")
     args = parser.parse_args()
 
-    if os.path.exists(args.template) :
+    if os.path.exists(args.template):
         f = open(args.template, "r")
         data = ''.join(f.readlines())
         f.close()
@@ -268,8 +276,8 @@ if __name__ == '__main__':
         for module in lib_infos["modules"]:
             print('[>] Generating hook functions for %s.h' % module)
             # Iterating archuitectures
-            for arch in ['x86','x64'] :
-                source_files_folder = "./libs/%s/src/%s/%s/" % (lib_infos["name"],arch,module)
+            for arch in ['x86', 'x64']:
+                source_files_folder = "./libs/%s/src/%s/%s/" % (lib_infos["name"], arch, module)
                 # Iterating on module's functions
                 for fprototype in lib_infos["modules"][module]['functions']:
                     try:
