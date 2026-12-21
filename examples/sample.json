@@ -1,0 +1,33 @@
+{
+  "header": "sample.h",
+  "functions": [
+    {
+      "name": "sample_shift",
+      "return": "int",
+      "parameters": [
+        {
+          "name": "buffer",
+          "type": "unsigned char *",
+          "capture": {"direction": "inout", "length": "length"}
+        },
+        {"name": "length", "type": "size_t"},
+        {"name": "delta", "type": "int"}
+      ]
+    },
+    {"name": "sample_calls", "return": "unsigned int", "parameters": []},
+    {"name": "sample_reset", "return": "void", "parameters": []},
+    {
+      "name": "sample_scale",
+      "return": "double",
+      "parameters": [
+        {"name": "value", "type": "double"},
+        {"name": "enabled", "type": "bool"}
+      ]
+    },
+    {
+      "name": "sample_identity",
+      "return": "void *",
+      "parameters": [{"name": "pointer", "type": "void *"}]
+    }
+  ]
+}
